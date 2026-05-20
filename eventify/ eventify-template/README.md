@@ -80,3 +80,36 @@ docker-compose logs postgres
 ```bash
 docker exec -it eventify-postgres psql -U postgres -d eventify_db
 ```
+
+## Полный запуск приложения (Docker)
+
+### Требования
+- Docker Desktop
+- Порт 8080 и 5432 свободны
+
+### Запуск
+```bash
+# Клонировать репозиторий
+git clone <your-repo-url>
+cd eventify-template
+
+# Запустить все сервисы
+docker-compose up -d
+```
+
+Проверка работы
+
+Swagger UI: http://localhost:8080/swagger-ui.html
+
+API: http://localhost:8080
+
+### Остановка
+```bash
+docker-compose down
+```
+
+Администратор
+
+Email: admin@example.com
+
+Пароль: admin
