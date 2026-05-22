@@ -6,7 +6,6 @@ import com.skillbox.eventify.web.dto.requests.LoginRequest;
 import com.skillbox.eventify.web.dto.requests.RegisterUserRequest;
 import com.skillbox.eventify.web.dto.response.AuthResponse;
 import com.skillbox.eventify.web.dto.response.ErrorResponse;
-import com.skillbox.eventify.web.dto.response.UserResponse;
 import com.skillbox.eventify.web.mapper.AuthMapper;
 import com.skillbox.eventify.web.security.CustomUserDetails;
 import com.skillbox.eventify.web.security.JwtService;
@@ -48,13 +47,10 @@ public class AuthController {
             content = @Content(
                     mediaType = "application/json",
                     examples = @ExampleObject(value = """
-                                {
-                                    "email": "ivan@example.com",
-                                    "password": "password123",
-                                    "firstName": "Иван",
-                                    "lastName": "Иванов",
-                                    "patronymic": "Иванович"
-                                }
+                            {
+                                "email": "ivan@example.com",
+                                "password": "password123"
+                            }
                             """)
             )
     )
@@ -64,23 +60,18 @@ public class AuthController {
                     description = "Пользователь успешно зарегистрирован",
                     content = @Content(
                             mediaType = "application/json",
-                            schema = @Schema(implementation = UserResponse.class),
+                            schema = @Schema(implementation = AuthResponse.class),
                             examples = @ExampleObject(value = """
-                                        {
-                                            "id": "123e4567-e89b-12d3-a456-426614174000",
-                                            "firstName": "Иван",
-                                            "lastName": "Иванов",
-                                            "patronymic": "Иванович",
-                                            "email": "ivan@example.com",
-                                            "role": "USER",
-                                            "createdAt": "2024-01-01T12:00:00Z"
-                                        }
+                                    {
+                                        "token": "eyJhbGciOiJIUzI1NiJ9...",
+                                        "role": "USER"
+                                    }
                                     """)
                     )
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Неверные данные (email, password, firstName или lastName отсутствуют или невалидны)",
+                    description = "Неверные данные (email или password отсутствуют или невалидны)",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
@@ -116,7 +107,7 @@ public class AuthController {
                                     name = "ConflictError",
                                     value = """
                                             {
-                                                "code": "CONFLICT",
+                                                "code": "EMAIL_ALREADY_EXISTS",
                                                 "level": "error",
                                                 "message": "Email already exists: ivan@example.com",
                                                 "details": null
@@ -126,9 +117,12 @@ public class AuthController {
                     )
             )
     })
-    public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterUserRequest request) {
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterUserRequest request) {
         User user = userService.registerUser(AuthMapper.toUser(request));
-        return ResponseEntity.status(HttpStatus.CREATED).body(AuthMapper.toResponse(user));
+        CustomUserDetails userDetails = new CustomUserDetails(user);
+        String token = jwtService.generateToken(userDetails);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new AuthResponse(token, user.getRole()));
     }
 
     @PostMapping("/login")
@@ -142,10 +136,10 @@ public class AuthController {
             content = @Content(
                     mediaType = "application/json",
                     examples = @ExampleObject(value = """
-                                {
-                                    "email": "ivan@example.com",
-                                    "password": "password123"
-                                }
+                            {
+                                "email": "ivan@example.com",
+                                "password": "password123"
+                            }
                             """)
             )
     )
@@ -157,13 +151,10 @@ public class AuthController {
                             mediaType = "application/json",
                             schema = @Schema(implementation = AuthResponse.class),
                             examples = @ExampleObject(value = """
-                                        {
-                                            "token": "eyJhbGciOiJIUzI1NiJ9...",
-                                            "role": "USER",
-                                            "email": "ivan@example.com",
-                                            "firstName": "Иван",
-                                            "lastName": "Иванов"
-                                        }
+                                    {
+                                        "token": "eyJhbGciOiJIUzI1NiJ9...",
+                                        "role": "USER"
+                                    }
                                     """)
                     )
             ),
@@ -212,17 +203,9 @@ public class AuthController {
         );
 
         User user = userService.findUserByEmail(request.getEmail());
+        CustomUserDetails userDetails = new CustomUserDetails(user);
+        String token = jwtService.generateToken(userDetails);
 
-        CustomUserDetails customUserDetails = new CustomUserDetails(user);
-        String token = jwtService.generateToken(customUserDetails);
-
-        AuthResponse response = new AuthResponse(
-                token,
-                user.getRole(),
-                user.getEmail(),
-                user.getFirstName(),
-                user.getLastName()
-        );
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(new AuthResponse(token, user.getRole()));
     }
 }

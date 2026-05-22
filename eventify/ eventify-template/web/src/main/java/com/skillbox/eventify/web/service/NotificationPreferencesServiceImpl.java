@@ -16,7 +16,8 @@ public class NotificationPreferencesServiceImpl implements NotificationPreferenc
 
     @Override
     public NotificationPreferences getByUser(User user) {
-        return repository.findByUser(user).orElseGet(() -> createDefault(user));
+        return repository.findByUser(user)
+                .orElseGet(() -> createDefault(user));
     }
 
     @Override

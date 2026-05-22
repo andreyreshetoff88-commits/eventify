@@ -1,10 +1,7 @@
-CREATE TABLE IF NOT EXISTS users(
-    id UUID PRIMARY KEY,
-    first_name VARCHAR(50) NOT NULL,
-    last_name VARCHAR(50) NOT NULL,
-    patronymic VARCHAR(50),
+CREATE TABLE IF NOT EXISTS users (
+    id BIGSERIAL PRIMARY KEY,
     email VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role VARCHAR(10) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
-);
+    );

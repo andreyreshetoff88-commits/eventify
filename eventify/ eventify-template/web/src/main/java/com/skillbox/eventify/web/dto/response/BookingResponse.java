@@ -1,21 +1,17 @@
 package com.skillbox.eventify.web.dto.response;
 
-import com.skillbox.eventify.domain.entity.Status;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
-@Getter
-@Setter
+@Data
 public class BookingResponse {
-    private UUID id;
-    private UserResponse user;
+    private Long id;
     private EventResponse event;
+    private String customerEmail;
     private int ticketCount;
-    private Status status;
-    private LocalDateTime expiryTime;
     private LocalDateTime createdAt;
-    private LocalDateTime confirmedAt;
+    private LocalDateTime expiryTime;
+    private boolean confirmed;
+    private String timezone;
 }

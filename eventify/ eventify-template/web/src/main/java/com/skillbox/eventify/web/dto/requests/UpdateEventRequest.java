@@ -1,12 +1,10 @@
 package com.skillbox.eventify.web.dto.requests;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Getter
-@Setter
+@Data
 public class UpdateEventRequest {
     private String title;
     private String description;

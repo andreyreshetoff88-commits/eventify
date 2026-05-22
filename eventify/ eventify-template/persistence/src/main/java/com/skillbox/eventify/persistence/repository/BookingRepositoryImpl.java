@@ -2,7 +2,6 @@ package com.skillbox.eventify.persistence.repository;
 
 import com.skillbox.eventify.domain.entity.Booking;
 import com.skillbox.eventify.domain.entity.Event;
-import com.skillbox.eventify.domain.entity.Status;
 import com.skillbox.eventify.domain.entity.User;
 import com.skillbox.eventify.domain.model.Page;
 import com.skillbox.eventify.domain.model.PageRequest;
@@ -14,7 +13,6 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Repository
 @RequiredArgsConstructor
@@ -32,7 +30,7 @@ public class BookingRepositoryImpl implements BookingRepository {
     }
 
     @Override
-    public Optional<Booking> findById(UUID id) {
+    public Optional<Booking> findById(Long id) {
         return Optional.ofNullable(em.find(Booking.class, id));
     }
 
@@ -45,7 +43,7 @@ public class BookingRepositoryImpl implements BookingRepository {
         TypedQuery<Booking> query = em.createQuery(jpql, Booking.class);
         query.setParameter("user", user);
         query.setFirstResult(pageRequest.getOffset());
-        query.setMaxResults(pageRequest.size());
+        query.setMaxResults(pageRequest.getSize());
 
         List<Booking> bookings = query.getResultList();
 
@@ -54,35 +52,33 @@ public class BookingRepositoryImpl implements BookingRepository {
         countQuery.setParameter("user", user);
         long total = countQuery.getSingleResult();
 
-        return new Page<>(bookings, pageRequest.page(), pageRequest.size(), total);
+        return new Page<>(bookings, pageRequest.getPage(), pageRequest.getSize(), total);
     }
 
     @Override
-    public Page<Booking> findAll(PageRequest pageRequest, UUID eventId, boolean unconfirmedOnly) {
+    public Page<Booking> findAll(PageRequest pageRequest, Long eventId, boolean unconfirmedOnly) {
         String jpql = "SELECT b FROM Booking b " +
                 "WHERE (:eventId IS NULL OR b.event.id = :eventId) " +
-                "AND (:unconfirmedOnly = false OR b.status != :confirmedStatus)" +
+                "AND (:unconfirmedOnly = false OR b.confirmed = false) " +
                 "ORDER BY b.createdAt DESC";
 
         TypedQuery<Booking> query = em.createQuery(jpql, Booking.class);
         query.setParameter("eventId", eventId);
         query.setParameter("unconfirmedOnly", unconfirmedOnly);
-        query.setParameter("confirmedStatus", Status.CONFIRMED);
         query.setFirstResult(pageRequest.getOffset());
-        query.setMaxResults(pageRequest.size());
+        query.setMaxResults(pageRequest.getSize());
 
         List<Booking> bookings = query.getResultList();
 
         String countJpql = "SELECT COUNT(b) FROM Booking b " +
                 "WHERE (:eventId IS NULL OR b.event.id = :eventId) " +
-                "AND (:unconfirmedOnly = false OR b.status != :confirmedStatus)";
+                "AND (:unconfirmedOnly = false OR b.confirmed = false)";
         TypedQuery<Long> countQuery = em.createQuery(countJpql, Long.class);
         countQuery.setParameter("eventId", eventId);
         countQuery.setParameter("unconfirmedOnly", unconfirmedOnly);
-        countQuery.setParameter("confirmedStatus", Status.CONFIRMED);
         long total = countQuery.getSingleResult();
 
-        return new Page<>(bookings, pageRequest.page(), pageRequest.size(), total);
+        return new Page<>(bookings, pageRequest.getPage(), pageRequest.getSize(), total);
     }
 
     @Override
@@ -102,10 +98,10 @@ public class BookingRepositoryImpl implements BookingRepository {
     @Override
     public Integer sumConfirmedTicketCountByEvent(Event event) {
         String jpql = "SELECT SUM(b.ticketCount) FROM Booking b " +
-                "WHERE b.event = :event AND b.status = :confirmedStatus";
+                "WHERE b.event = :event AND b.confirmed = true";
         TypedQuery<Integer> query = em.createQuery(jpql, Integer.class);
         query.setParameter("event", event);
-        query.setParameter("confirmedStatus", Status.CONFIRMED);
-        return query.getSingleResult();
+        Integer result = query.getSingleResult();
+        return result != null ? result : 0;
     }
 }

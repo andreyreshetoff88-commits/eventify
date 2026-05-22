@@ -15,7 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -35,11 +34,11 @@ class EventServiceTest {
     private EventServiceImpl eventService;
 
     private Event testEvent;
-    private UUID testId;
+    private Long testId;
 
     @BeforeEach
     void setUp() {
-        testId = UUID.randomUUID();
+        testId = 1L;
         testEvent = new Event();
         testEvent.setId(testId);
         testEvent.setTitle("Test Event");
@@ -77,7 +76,7 @@ class EventServiceTest {
     @Test
     @DisplayName("Should throw exception when event not found")
     void getEvent_WhenNotFound_ShouldThrowException() {
-        UUID fakeId = UUID.randomUUID();
+        Long fakeId = 999L;
         when(eventRepository.findById(fakeId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> eventService.getEvent(fakeId))
@@ -91,9 +90,6 @@ class EventServiceTest {
         Event updateData = new Event();
         updateData.setTitle("New Title");
         updateData.setTotalTickets(150);
-        updateData.setDescription("");
-        updateData.setCoverUrl("");
-        updateData.setDateTime(null);
 
         when(eventRepository.findById(testId)).thenReturn(Optional.of(testEvent));
         when(eventRepository.save(any(Event.class))).thenReturn(testEvent);
@@ -119,7 +115,7 @@ class EventServiceTest {
     @Test
     @DisplayName("Should throw exception when deleting non-existent event")
     void deleteEvent_WhenNotFound_ShouldThrowException() {
-        UUID fakeId = UUID.randomUUID();
+        Long fakeId = 999L;
         when(eventRepository.findById(fakeId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> eventService.deleteEvent(fakeId))

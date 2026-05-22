@@ -1,16 +1,15 @@
 CREATE TABLE IF NOT EXISTS bookings (
-    id UUID PRIMARY KEY,
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    event_id UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    event_id BIGINT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
     ticket_count INT NOT NULL CHECK (ticket_count > 0),
-    status VARCHAR(20) NOT NULL,
+    confirmed BOOLEAN NOT NULL DEFAULT FALSE,
+    timezone VARCHAR(50) NOT NULL DEFAULT 'UTC',
     expiry_time TIMESTAMP,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-    confirmed_at TIMESTAMP,
-    CONSTRAINT fk_booking_user FOREIGN KEY (user_id) REFERENCES users(id),
-    CONSTRAINT fk_booking_event FOREIGN KEY (event_id) REFERENCES events(id)
-);
+    confirmed_at TIMESTAMP
+    );
 
 CREATE INDEX idx_bookings_user_id ON bookings(user_id);
 CREATE INDEX idx_bookings_event_id ON bookings(event_id);
-CREATE INDEX idx_bookings_status ON bookings(status);
+CREATE INDEX idx_bookings_confirmed ON bookings(confirmed);

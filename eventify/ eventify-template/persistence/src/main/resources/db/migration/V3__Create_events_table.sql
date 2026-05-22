@@ -1,5 +1,5 @@
-CREATE TABLE IF NOT EXISTS events(
-    id UUID PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS events (
+    id BIGSERIAL PRIMARY KEY,
     title VARCHAR(100) NOT NULL,
     description TEXT,
     date_time TIMESTAMP NOT NULL,
@@ -7,4 +7,4 @@ CREATE TABLE IF NOT EXISTS events(
     cover_url VARCHAR(500),
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW()
-);
+    );

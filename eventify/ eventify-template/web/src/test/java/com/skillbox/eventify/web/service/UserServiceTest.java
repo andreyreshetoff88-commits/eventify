@@ -15,7 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -36,20 +35,17 @@ class UserServiceTest {
     private UserServiceImpl userService;
 
     private User testUser;
-    private UUID testId;
+    private Long testId;
     private String testEmail;
 
     @BeforeEach
     void setUp() {
-        testId = UUID.randomUUID();
+        testId = 1L;
         testEmail = "user@example.com";
 
         testUser = new User();
         testUser.setId(testId);
         testUser.setEmail(testEmail);
-        testUser.setFirstName("John");
-        testUser.setLastName("Doe");
-        testUser.setPatronymic("Smith");
         testUser.setPassword("rawPassword");
         testUser.setRole(Role.USER);
     }
@@ -57,7 +53,6 @@ class UserServiceTest {
     @Test
     @DisplayName("Should register new user with encoded password and USER role")
     void registerUser_ShouldEncodePasswordAndSetRole() {
-        // Given
         when(userRepository.existsByEmail(testEmail)).thenReturn(false);
         when(passwordEncoder.encode("rawPassword")).thenReturn("encodedPassword");
         when(userRepository.save(any(User.class))).thenAnswer(inv -> {
@@ -66,17 +61,13 @@ class UserServiceTest {
             return saved;
         });
 
-        // When
         User result = userService.registerUser(testUser);
 
-        // Then
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo(testId);
         assertThat(result.getEmail()).isEqualTo(testEmail);
         assertThat(result.getPassword()).isEqualTo("encodedPassword");
         assertThat(result.getRole()).isEqualTo(Role.USER);
-        assertThat(result.getFirstName()).isEqualTo("John");
-        assertThat(result.getLastName()).isEqualTo("Doe");
 
         verify(userRepository).existsByEmail(testEmail);
         verify(passwordEncoder).encode("rawPassword");
@@ -86,10 +77,8 @@ class UserServiceTest {
     @Test
     @DisplayName("Should throw exception when email already exists")
     void registerUser_WhenEmailExists_ShouldThrowException() {
-        // Given
         when(userRepository.existsByEmail(testEmail)).thenReturn(true);
 
-        // When & Then
         assertThatThrownBy(() -> userService.registerUser(testUser))
                 .isInstanceOf(EmailAlreadyExistsException.class)
                 .hasMessage("Email already exists: " + testEmail);
@@ -100,10 +89,8 @@ class UserServiceTest {
     @Test
     @DisplayName("Should throw exception when email is null")
     void registerUser_WhenEmailNull_ShouldThrowException() {
-        // Given
         testUser.setEmail(null);
 
-        // When & Then
         assertThatThrownBy(() -> userService.registerUser(testUser))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Email is required");
@@ -114,70 +101,18 @@ class UserServiceTest {
     @Test
     @DisplayName("Should throw exception when email is blank")
     void registerUser_WhenEmailBlank_ShouldThrowException() {
-        // Given
         testUser.setEmail("   ");
 
-        // When & Then
         assertThatThrownBy(() -> userService.registerUser(testUser))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Email is required");
     }
 
     @Test
-    @DisplayName("Should throw exception when firstName is null")
-    void registerUser_WhenFirstNameNull_ShouldThrowException() {
-        // Given
-        testUser.setFirstName(null);
-
-        // When & Then
-        assertThatThrownBy(() -> userService.registerUser(testUser))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("First name is required");
-    }
-
-    @Test
-    @DisplayName("Should throw exception when firstName is blank")
-    void registerUser_WhenFirstNameBlank_ShouldThrowException() {
-        // Given
-        testUser.setFirstName("   ");
-
-        // When & Then
-        assertThatThrownBy(() -> userService.registerUser(testUser))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("First name is required");
-    }
-
-    @Test
-    @DisplayName("Should throw exception when lastName is null")
-    void registerUser_WhenLastNameNull_ShouldThrowException() {
-        // Given
-        testUser.setLastName(null);
-
-        // When & Then
-        assertThatThrownBy(() -> userService.registerUser(testUser))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Last name is required");
-    }
-
-    @Test
-    @DisplayName("Should throw exception when lastName is blank")
-    void registerUser_WhenLastNameBlank_ShouldThrowException() {
-        // Given
-        testUser.setLastName("   ");
-
-        // When & Then
-        assertThatThrownBy(() -> userService.registerUser(testUser))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Last name is required");
-    }
-
-    @Test
     @DisplayName("Should throw exception when password is null")
     void registerUser_WhenPasswordNull_ShouldThrowException() {
-        // Given
         testUser.setPassword(null);
 
-        // When & Then
         assertThatThrownBy(() -> userService.registerUser(testUser))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Password is required");
@@ -186,10 +121,8 @@ class UserServiceTest {
     @Test
     @DisplayName("Should throw exception when password is blank")
     void registerUser_WhenPasswordBlank_ShouldThrowException() {
-        // Given
         testUser.setPassword("   ");
 
-        // When & Then
         assertThatThrownBy(() -> userService.registerUser(testUser))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Password is required");
@@ -198,13 +131,10 @@ class UserServiceTest {
     @Test
     @DisplayName("Should find user by email when exists")
     void findUserByEmail_WhenExists_ShouldReturnUser() {
-        // Given
         when(userRepository.findByEmail(testEmail)).thenReturn(Optional.of(testUser));
 
-        // When
         User result = userService.findUserByEmail(testEmail);
 
-        // Then
         assertThat(result).isNotNull();
         assertThat(result.getEmail()).isEqualTo(testEmail);
         assertThat(result.getId()).isEqualTo(testId);
@@ -215,11 +145,9 @@ class UserServiceTest {
     @Test
     @DisplayName("Should throw UserNotFoundException when email not found")
     void findUserByEmail_WhenNotFound_ShouldThrowException() {
-        // Given
         String nonExistentEmail = "notfound@example.com";
         when(userRepository.findByEmail(nonExistentEmail)).thenReturn(Optional.empty());
 
-        // When & Then
         assertThatThrownBy(() -> userService.findUserByEmail(nonExistentEmail))
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessage("User with email " + nonExistentEmail + " not found");
@@ -228,13 +156,10 @@ class UserServiceTest {
     @Test
     @DisplayName("Should find user by id when exists")
     void findUserById_WhenExists_ShouldReturnUser() {
-        // Given
         when(userRepository.findById(testId)).thenReturn(Optional.of(testUser));
 
-        // When
         User result = userService.findUserById(testId);
 
-        // Then
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo(testId);
         assertThat(result.getEmail()).isEqualTo(testEmail);
@@ -245,11 +170,9 @@ class UserServiceTest {
     @Test
     @DisplayName("Should throw UserNotFoundException when id not found")
     void findUserById_WhenNotFound_ShouldThrowException() {
-        // Given
-        UUID nonExistentId = UUID.randomUUID();
+        Long nonExistentId = 999L;
         when(userRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
-        // When & Then
         assertThatThrownBy(() -> userService.findUserById(nonExistentId))
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessage("User with id " + nonExistentId + " not found");

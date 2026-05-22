@@ -31,8 +31,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.UUID;
-
 @Tag(name = "Bookings", description = "Операции с бронированиями")
 @SecurityRequirement(name = "bearerAuth")
 @RestController
@@ -55,7 +53,7 @@ public class BookingController {
                     mediaType = "application/json",
                     examples = @ExampleObject(value = """
                             {
-                                "eventId": "123e4567-e89b-12d3-a456-426614174000",
+                                "eventId": 1,
                                 "ticketCount": 2
                             }
                             """)
@@ -70,9 +68,9 @@ public class BookingController {
                             schema = @Schema(implementation = BookingResponse.class),
                             examples = @ExampleObject(value = """
                                     {
-                                        "id": "123e4567-e89b-12d3-a456-426614174000",
+                                        "id": 1,
                                         "event": {
-                                            "id": "123e4567-e89b-12d3-a456-426614174001",
+                                            "id": 1,
                                             "title": "Концерт",
                                             "dateTime": "2024-12-31T20:00:00Z",
                                             "totalTickets": 100,
@@ -102,10 +100,6 @@ public class BookingController {
                                                 "level": "error",
                                                 "message": "Some fields are filled incorrectly",
                                                 "details": [
-                                                    {
-                                                        "field": "email",
-                                                        "message": "Email is required"
-                                                    },
                                                     {
                                                         "field": "ticketCount",
                                                         "message": "must be greater than 0"
@@ -147,7 +141,7 @@ public class BookingController {
                                             {
                                                 "code": "EVENT_NOT_FOUND",
                                                 "level": "error",
-                                                "message": "Event with id 123e4567-e89b-12d3-a456-426614174000 not found",
+                                                "message": "Event with id 1 not found",
                                                 "details": null
                                             }
                                             """
@@ -163,10 +157,16 @@ public class BookingController {
             throw new IllegalStateException("You have already booked this event");
         }
 
+        // Проверка свободных мест
+        int availableTickets = eventService.calculateAvailableTickets(event);
+        if (request.getTicketCount() > availableTickets) {
+            throw new IllegalStateException("Not enough available tickets. Available: " + availableTickets);
+        }
+
         Booking booking = BookingMapper.toBooking(event, request.getTicketCount());
         BookingResponse response = BookingMapper.toResponse(
                 bookingService.createBooking(user, booking),
-                eventService.calculateAvailableTickets(event)
+                availableTickets - request.getTicketCount()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -198,9 +198,9 @@ public class BookingController {
                             schema = @Schema(implementation = BookingResponse.class),
                             examples = @ExampleObject(value = """
                                     {
-                                        "id": "123e4567-e89b-12d3-a456-426614174000",
+                                        "id": 1,
                                         "event": {
-                                            "id": "123e4567-e89b-12d3-a456-426614174001",
+                                            "id": 1,
                                             "title": "Концерт",
                                             "description": "Рок-концерт",
                                             "dateTime": "2024-12-31T20:00:00Z",
@@ -292,7 +292,7 @@ public class BookingController {
                                             {
                                                 "code": "BOOKING_NOT_FOUND",
                                                 "level": "error",
-                                                "message": "Booking with id 123e4567-e89b-12d3-a456-426614174000 not found",
+                                                "message": "Booking with id 1 not found",
                                                 "details": null
                                             }
                                             """
@@ -301,8 +301,8 @@ public class BookingController {
             )
     })
     public ResponseEntity<BookingResponse> updateBooking(
-            @Parameter(description = "Идентификатор бронирования", required = true, example = "123e4567-e89b-12d3-a456-426614174000")
-            @PathVariable UUID id,
+            @Parameter(description = "Идентификатор бронирования", required = true, example = "1")
+            @PathVariable Long id,
             @Valid @RequestBody UpdateBookingRequest request
     ) {
         Booking existingBooking = bookingService.getBooking(id);
@@ -321,7 +321,7 @@ public class BookingController {
                 eventService.calculateAvailableTickets(updatedBooking.getEvent())
         );
 
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
@@ -381,7 +381,7 @@ public class BookingController {
                                             {
                                                 "code": "BOOKING_NOT_FOUND",
                                                 "level": "error",
-                                                "message": "Booking with id 123e4567-e89b-12d3-a456-426614174000 not found",
+                                                "message": "Booking with id 1 not found",
                                                 "details": null
                                             }
                                             """
@@ -390,8 +390,8 @@ public class BookingController {
             )
     })
     public ResponseEntity<Void> cancelBooking(
-            @Parameter(description = "Идентификатор бронирования", required = true, example = "123e4567-e89b-12d3-a456-426614174000")
-            @PathVariable UUID id
+            @Parameter(description = "Идентификатор бронирования", required = true, example = "1")
+            @PathVariable Long id
     ) {
         Booking booking = bookingService.getBooking(id);
         User currentUser = userService.findUserById(SecurityUtils.getCurrentUserId());
@@ -418,9 +418,9 @@ public class BookingController {
                             schema = @Schema(implementation = BookingResponse.class),
                             examples = @ExampleObject(value = """
                                     {
-                                        "id": "123e4567-e89b-12d3-a456-426614174000",
+                                        "id": 1,
                                         "event": {
-                                            "id": "123e4567-e89b-12d3-a456-426614174001",
+                                            "id": 1,
                                             "title": "Концерт",
                                             "description": "Рок-концерт",
                                             "dateTime": "2024-12-31T20:00:00Z",
@@ -488,7 +488,7 @@ public class BookingController {
                                             {
                                                 "code": "BOOKING_NOT_FOUND",
                                                 "level": "error",
-                                                "message": "Booking with id 123e4567-e89b-12d3-a456-426614174000 not found",
+                                                "message": "Booking with id 1 not found",
                                                 "details": null
                                             }
                                             """
@@ -497,8 +497,8 @@ public class BookingController {
             )
     })
     public ResponseEntity<BookingResponse> getBooking(
-            @Parameter(description = "Идентификатор бронирования", required = true, example = "123e4567-e89b-12d3-a456-426614174000")
-            @PathVariable UUID id
+            @Parameter(description = "Идентификатор бронирования", required = true, example = "1")
+            @PathVariable Long id
     ) {
         Booking booking = bookingService.getBooking(id);
         User currentUser = userService.findUserById(SecurityUtils.getCurrentUserId());
@@ -531,9 +531,9 @@ public class BookingController {
                                     {
                                         "content": [
                                             {
-                                                "id": "123e4567-e89b-12d3-a456-426614174000",
+                                                "id": 1,
                                                 "event": {
-                                                    "id": "123e4567-e89b-12d3-a456-426614174001",
+                                                    "id": 1,
                                                     "title": "Концерт",
                                                     "description": "Рок-концерт",
                                                     "dateTime": "2024-12-31T20:00:00Z",
@@ -595,8 +595,8 @@ public class BookingController {
         Page<BookingResponse> responsePage = new Page<>(
                 bookingPage.getContent().stream()
                         .map(booking -> BookingMapper.toResponse(
-                                booking, eventService.calculateAvailableTickets(booking.getEvent()))
-                        ).toList(),
+                                booking, eventService.calculateAvailableTickets(booking.getEvent())))
+                        .toList(),
                 bookingPage.getPage(),
                 bookingPage.getSize(),
                 bookingPage.getTotalElements()

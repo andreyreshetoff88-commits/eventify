@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Entity
 @Table(name = "bookings")
@@ -13,8 +12,8 @@ import java.util.UUID;
 @Setter
 public class Booking {
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
@@ -27,9 +26,11 @@ public class Booking {
     @Column(name = "ticket_count", nullable = false)
     private int ticketCount;
 
-    @Column(name = "status", nullable = false)
-    @Enumerated(EnumType.STRING)
-    private Status status;
+    @Column(name = "confirmed", nullable = false)
+    private boolean confirmed;
+
+    @Column(name = "timezone", nullable = false)
+    private String timezone = "UTC";
 
     @Column(name = "expiry_time")
     private LocalDateTime expiryTime;

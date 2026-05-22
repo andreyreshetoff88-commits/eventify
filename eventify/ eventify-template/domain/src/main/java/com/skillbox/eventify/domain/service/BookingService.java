@@ -6,24 +6,22 @@ import com.skillbox.eventify.domain.entity.User;
 import com.skillbox.eventify.domain.model.Page;
 import com.skillbox.eventify.domain.model.PageRequest;
 
-import java.util.UUID;
-
 public interface BookingService {
     Booking createBooking(User user, Booking booking);
 
-    Booking updateBooking(UUID id, Booking booking);
+    Booking updateBooking(Long id, Booking booking);
 
-    void cancelBooking(UUID id);
+    void cancelBooking(Long id);
 
-    Booking getBooking(UUID id);
+    Booking getBooking(Long id);
 
     Page<Booking> getUserBookings(User user, PageRequest pageRequest);
 
-    Page<Booking> getAllBookings(PageRequest pageRequest, UUID eventId, boolean unconfirmedOnly);
+    Page<Booking> getAllBookings(PageRequest pageRequest, Long eventId, boolean unconfirmedOnly);
 
-    Booking confirmBooking(UUID id);
+    Booking confirmBooking(Long id);
 
-    void deleteBooking(UUID id);
+    void deleteBooking(Long id);
 
     boolean existsByUserAndEvent(User user, Event event);
 }

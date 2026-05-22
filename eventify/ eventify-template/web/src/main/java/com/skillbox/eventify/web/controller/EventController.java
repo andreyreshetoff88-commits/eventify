@@ -23,7 +23,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Tag(name = "Events", description = "Управление мероприятиями")
 @SecurityRequirement(name = "bearerAuth")
@@ -49,7 +48,7 @@ public class EventController {
                                     {
                                         "content": [
                                             {
-                                                "id": "123e4567-e89b-12d3-a456-426614174000",
+                                                "id": 1,
                                                 "title": "Концерт",
                                                 "description": "Рок-концерт",
                                                 "dateTime": "2024-12-31T20:00:00Z",
@@ -88,31 +87,24 @@ public class EventController {
     })
     public ResponseEntity<Page<EventResponse>> getEvents(
             @Parameter(description = "Номер страницы (0-based)", example = "0")
-            @RequestParam(defaultValue = "0")
-            int page,
+            @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Размер страницы", example = "10")
-            @RequestParam(defaultValue = "10")
-            int size,
+            @RequestParam(defaultValue = "10") int size,
             @Parameter(description = "Поле для сортировки (dateTime, title, totalTickets)", example = "dateTime")
-            @RequestParam(defaultValue = "dateTime")
-            String sortBy,
+            @RequestParam(defaultValue = "dateTime") String sortBy,
             @Parameter(description = "Направление сортировки (ASC/DESC)", example = "ASC")
-            @RequestParam(defaultValue = "ASC")
-            SortDirection direction,
+            @RequestParam(defaultValue = "ASC") SortDirection direction,
             @Parameter(description = "Фильтр: мероприятия после этой даты (ISO 8601)", example = "2024-01-01T00:00:00Z")
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-            LocalDateTime from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @Parameter(description = "Фильтр: мероприятия до этой даты (ISO 8601)", example = "2024-12-31T23:59:59Z")
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-            LocalDateTime to
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to
     ) {
         PageRequest pageRequest = new PageRequest(page, size, sortBy, direction);
         Page<Event> eventPage = eventService.getEvents(pageRequest, from, to);
 
         Page<EventResponse> responsePage = new Page<>(
                 eventPage.getContent().stream()
-                        .map(event -> EventMapper
-                                .toResponse(event, eventService.calculateAvailableTickets(event)))
+                        .map(event -> EventMapper.toResponse(event, eventService.calculateAvailableTickets(event)))
                         .toList(),
                 eventPage.getPage(),
                 eventPage.getSize(),
@@ -122,10 +114,10 @@ public class EventController {
         return ResponseEntity.ok(responsePage);
     }
 
-    @GetMapping("{id}")
+    @GetMapping("/{id}")
     @Operation(
             summary = "Получить мероприятие по ID",
-            description = "Возвращает мероприятии по ID"
+            description = "Возвращает мероприятие по ID"
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -136,7 +128,7 @@ public class EventController {
                             schema = @Schema(implementation = EventResponse.class),
                             examples = @ExampleObject(value = """
                                     {
-                                        "id": "123e4567-e89b-12d3-a456-426614174000",
+                                        "id": 1,
                                         "title": "Концерт",
                                         "description": "Рок-концерт",
                                         "dateTime": "2024-12-31T20:00:00Z",
@@ -178,7 +170,7 @@ public class EventController {
                                             {
                                                 "code": "EVENT_NOT_FOUND",
                                                 "level": "error",
-                                                "message": "Event with id 123e4567-e89b-12d3-a456-426614174000 not found",
+                                                "message": "Event with id 1 not found",
                                                 "details": null
                                             }
                                             """
@@ -187,15 +179,10 @@ public class EventController {
             )
     })
     public ResponseEntity<EventResponse> getEvent(
-            @Parameter(
-                    description = "Идентификатор мероприятия (UUID)",
-                    required = true,
-                    example = "123e4567-e89b-12d3-a456-426614174000"
-            )
-            @PathVariable UUID id
+            @Parameter(description = "Идентификатор мероприятия", required = true, example = "1")
+            @PathVariable Long id
     ) {
         Event event = eventService.getEvent(id);
-        return ResponseEntity.ok(EventMapper
-                .toResponse(event, eventService.calculateAvailableTickets(event)));
+        return ResponseEntity.ok(EventMapper.toResponse(event, eventService.calculateAvailableTickets(event)));
     }
 }

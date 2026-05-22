@@ -13,6 +13,10 @@ public record PageRequest(int page, int size, String sortBy, SortDirection direc
         return direction;
     }
 
+    public int getSize() {
+        return size;
+    }
+
     public int getPage() {
         return page;
     }

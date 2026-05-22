@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -30,13 +29,16 @@ public class EventServiceImpl implements EventService {
 
     @Override
     @Transactional
-    public Event updateEvent(UUID id, Event event) {
-        Event existingEvent = eventRepository.findById(id).orElseThrow(() -> new EventNotFoundException(id));
+    public Event updateEvent(Long id, Event event) {
+        Event existingEvent = eventRepository.findById(id)
+                .orElseThrow(() -> new EventNotFoundException(id));
 
-        if (!event.getTitle().isBlank() && !existingEvent.getTitle().equals(event.getTitle())) {
+        if (event.getTitle() != null && !event.getTitle().isBlank()
+                && !existingEvent.getTitle().equals(event.getTitle())) {
             existingEvent.setTitle(event.getTitle());
         }
-        if (!event.getDescription().isBlank() && !existingEvent.getDescription().equals(event.getDescription())) {
+        if (event.getDescription() != null && !event.getDescription().isBlank()
+                && !existingEvent.getDescription().equals(event.getDescription())) {
             existingEvent.setDescription(event.getDescription());
         }
         if (event.getDateTime() != null && !existingEvent.getDateTime().equals(event.getDateTime())) {
@@ -45,7 +47,8 @@ public class EventServiceImpl implements EventService {
         if (event.getTotalTickets() > 0 && existingEvent.getTotalTickets() != event.getTotalTickets()) {
             existingEvent.setTotalTickets(event.getTotalTickets());
         }
-        if (!event.getCoverUrl().isBlank() && !existingEvent.getCoverUrl().equals(event.getCoverUrl())) {
+        if (event.getCoverUrl() != null && !event.getCoverUrl().isBlank()
+                && !existingEvent.getCoverUrl().equals(event.getCoverUrl())) {
             existingEvent.setCoverUrl(event.getCoverUrl());
         }
 
@@ -54,16 +57,16 @@ public class EventServiceImpl implements EventService {
 
     @Override
     @Transactional
-    public void deleteEvent(UUID id) {
-        Event event = eventRepository.findById(id).orElseThrow(() -> new EventNotFoundException(id));
+    public void deleteEvent(Long id) {
+        Event event = eventRepository.findById(id)
+                .orElseThrow(() -> new EventNotFoundException(id));
         eventRepository.delete(event);
     }
 
     @Override
-    public Event getEvent(UUID id) {
-        return eventRepository.findById(id).orElseThrow(
-                () -> new EventNotFoundException(id)
-        );
+    public Event getEvent(Long id) {
+        return eventRepository.findById(id)
+                .orElseThrow(() -> new EventNotFoundException(id));
     }
 
     @Override
@@ -74,10 +77,7 @@ public class EventServiceImpl implements EventService {
     @Override
     public int calculateAvailableTickets(Event event) {
         Integer bookedTickets = bookingRepository.sumConfirmedTicketCountByEvent(event);
-        if (bookedTickets == null) {
-            bookedTickets = 0;
-        }
-        return event.getTotalTickets() - bookedTickets;
+        return event.getTotalTickets() - (bookedTickets != null ? bookedTickets : 0);
     }
 
     @Override

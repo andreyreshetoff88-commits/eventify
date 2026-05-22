@@ -1,15 +1,12 @@
 package com.skillbox.eventify.web.dto.response;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
-@Getter
-@Setter
+@Data
 public class EventResponse {
-    private UUID id;
+    private Long id;
     private String title;
     private String description;
     private LocalDateTime dateTime;

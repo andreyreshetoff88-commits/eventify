@@ -7,6 +7,7 @@ import com.skillbox.eventify.domain.service.UserService;
 import com.skillbox.eventify.web.dto.requests.UpdateNotificationPreferencesRequest;
 import com.skillbox.eventify.web.dto.response.ErrorResponse;
 import com.skillbox.eventify.web.dto.response.NotificationPreferencesResponse;
+import com.skillbox.eventify.web.mapper.NotificationPreferencesMapper;
 import com.skillbox.eventify.web.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -78,13 +79,7 @@ public class UserController {
     public ResponseEntity<NotificationPreferencesResponse> getNotifications() {
         User currentUser = userService.findUserById(SecurityUtils.getCurrentUserId());
         NotificationPreferences prefs = preferencesService.getByUser(currentUser);
-
-        NotificationPreferencesResponse response = new NotificationPreferencesResponse();
-        response.setNotifyNewEvents(prefs.isNotifyNewEvents());
-        response.setNotifyUpcoming(prefs.isNotifyUpcoming());
-        response.setNotifyBeforeHours(prefs.getNotifyBeforeHours());
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(NotificationPreferencesMapper.toResponse(prefs));
     }
 
     @PutMapping("/notifications")
@@ -183,13 +178,7 @@ public class UserController {
                 request.isNotifyUpcoming(),
                 request.getNotifyBeforeHours()
         );
-
-        NotificationPreferencesResponse response = new NotificationPreferencesResponse();
-        response.setNotifyNewEvents(prefs.isNotifyNewEvents());
-        response.setNotifyUpcoming(prefs.isNotifyUpcoming());
-        response.setNotifyBeforeHours(prefs.getNotifyBeforeHours());
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(NotificationPreferencesMapper.toResponse(prefs));
     }
 
     @DeleteMapping("/notifications")
@@ -215,25 +204,6 @@ public class UserController {
                                                 "code": "UNAUTHORIZED",
                                                 "level": "error",
                                                 "message": "Authentication required",
-                                                "details": null
-                                            }
-                                            """
-                            )
-                    )
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "Настройки уведомлений не найдены",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = ErrorResponse.class),
-                            examples = @ExampleObject(
-                                    name = "NotFoundError",
-                                    value = """
-                                            {
-                                                "code": "NOTIFICATION_PREFERENCES_NOT_FOUND",
-                                                "level": "error",
-                                                "message": "Notification preferences not found for this user",
                                                 "details": null
                                             }
                                             """

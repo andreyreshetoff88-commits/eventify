@@ -9,26 +9,16 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.UUID;
 
 public class CustomUserDetails implements UserDetails {
     @Getter
-    private final UUID id;
-    @Getter
-    private final String firstName;
-    @Getter
-    private final String lastName;
-    @Getter
-    private final String patronymic;
+    private final Long id;
     private final String email;
     private final String password;
     private final Role role;
 
     public CustomUserDetails(User user) {
         this.id = user.getId();
-        this.firstName = user.getFirstName();
-        this.lastName = user.getLastName();
-        this.patronymic = user.getPatronymic();
         this.email = user.getEmail();
         this.password = user.getPassword();
         this.role = user.getRole();

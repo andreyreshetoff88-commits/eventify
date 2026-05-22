@@ -4,21 +4,23 @@ import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Getter
-@Setter
+@Data
 public class CreateEventRequest {
-    @NotBlank
+    @NotBlank(message = "Title is required")
     private String title;
+
     private String description;
-    @NotNull
-    @Future
+
+    @NotNull(message = "Date and time is required")
+    @Future(message = "Date and time must be in the future")
     private LocalDateTime dateTime;
-    @Positive
+
+    @Positive(message = "Total tickets must be greater than 0")
     private int totalTickets;
+
     private String coverUrl;
 }

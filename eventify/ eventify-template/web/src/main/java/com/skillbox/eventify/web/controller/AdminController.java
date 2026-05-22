@@ -22,7 +22,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @Hidden
 @RestController
@@ -42,49 +41,27 @@ public class AdminController {
     }
 
     @PutMapping("/events/{id}")
-    public ResponseEntity<EventResponse> updateEvent(@PathVariable UUID id,
-                                                     @Valid @RequestBody UpdateEventRequest request
-    ) {
+    public ResponseEntity<EventResponse> updateEvent(@PathVariable Long id,
+                                                     @Valid @RequestBody UpdateEventRequest request) {
         Event event = EventMapper.toEntity(request);
         Event updatedEvent = eventService.updateEvent(id, event);
         EventResponse eventResponse = EventMapper.toResponse(updatedEvent, eventService.calculateAvailableTickets(event));
         return ResponseEntity.ok(eventResponse);
     }
 
-    @PutMapping("/bookings/{id}/confirm")
-    public ResponseEntity<BookingResponse> confirmBooking(@PathVariable UUID id) {
-        Booking booking = bookingService.confirmBooking(id);
-        BookingResponse response = BookingMapper.toResponse(
-                booking,
-                eventService.calculateAvailableTickets(booking.getEvent())
-        );
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
-
-    @DeleteMapping("/bookings/{id}")
-    public ResponseEntity<Void> deleteBooking(@PathVariable UUID id) {
-        bookingService.deleteBooking(id);
+    @DeleteMapping("/events/{id}")
+    public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
+        eventService.deleteEvent(id);
         return ResponseEntity.noContent().build();
-    }
-
-    @GetMapping
-    public ResponseEntity<List<EventResponse>> getAllEvents() {
-        List<Event> events = eventService.getAllEvents();
-        List<EventResponse> responses = events.stream()
-                .map(event ->
-                        EventMapper.toResponse(event, eventService.calculateAvailableTickets(event))
-                )
-                .toList();
-        return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/bookings")
     public ResponseEntity<Page<BookingResponse>> getAllBookings(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "dateTime") String sortBy,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "DESC") SortDirection direction,
-            @RequestParam(defaultValue = "null") UUID eventId,
+            @RequestParam(required = false) Long eventId,
             @RequestParam(defaultValue = "false") boolean unconfirmedOnly
     ) {
         PageRequest pageRequest = new PageRequest(page, size, sortBy, direction);
@@ -101,5 +78,30 @@ public class AdminController {
         );
 
         return ResponseEntity.ok(responsePage);
+    }
+
+    @PutMapping("/bookings/{id}/confirm")
+    public ResponseEntity<BookingResponse> confirmBooking(@PathVariable Long id) {
+        Booking booking = bookingService.confirmBooking(id);
+        BookingResponse response = BookingMapper.toResponse(
+                booking,
+                eventService.calculateAvailableTickets(booking.getEvent())
+        );
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/bookings/{id}")
+    public ResponseEntity<Void> deleteBooking(@PathVariable Long id) {
+        bookingService.deleteBooking(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/events")
+    public ResponseEntity<List<EventResponse>> getAllEvents() {
+        List<Event> events = eventService.getAllEvents();
+        List<EventResponse> responses = events.stream()
+                .map(event -> EventMapper.toResponse(event, eventService.calculateAvailableTickets(event)))
+                .toList();
+        return ResponseEntity.ok(responses);
     }
 }

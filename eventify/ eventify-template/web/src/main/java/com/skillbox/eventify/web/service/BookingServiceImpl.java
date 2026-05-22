@@ -2,7 +2,6 @@ package com.skillbox.eventify.web.service;
 
 import com.skillbox.eventify.domain.entity.Booking;
 import com.skillbox.eventify.domain.entity.Event;
-import com.skillbox.eventify.domain.entity.Status;
 import com.skillbox.eventify.domain.entity.User;
 import com.skillbox.eventify.domain.exception.BookingNotFoundException;
 import com.skillbox.eventify.domain.model.Page;
@@ -14,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Service
 @Transactional(readOnly = true)
@@ -26,17 +24,17 @@ public class BookingServiceImpl implements BookingService {
     @Transactional
     public Booking createBooking(User user, Booking booking) {
         booking.setUser(user);
-        booking.setStatus(Status.PENDING);
+        booking.setConfirmed(false);
         booking.setExpiryTime(LocalDateTime.now().plusMinutes(15));
+        booking.setTimezone("UTC");
         return bookingRepository.save(booking);
     }
 
     @Override
     @Transactional
-    public Booking updateBooking(UUID id, Booking booking) {
-        Booking existingBooking = bookingRepository.findById(id).orElseThrow(
-                () -> new BookingNotFoundException(id)
-        );
+    public Booking updateBooking(Long id, Booking booking) {
+        Booking existingBooking = bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException(id));
 
         if (booking.getTicketCount() > 0
                 && booking.getTicketCount() != existingBooking.getTicketCount()) {
@@ -48,24 +46,21 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     @Transactional
-    public void cancelBooking(UUID id) {
-        Booking booking = bookingRepository.findById(id).orElseThrow(
-                () -> new BookingNotFoundException(id)
-        );
+    public void cancelBooking(Long id) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException(id));
 
-        if (booking.getStatus() == Status.CONFIRMED || booking.getStatus() == Status.EXPIRED) {
-            throw new IllegalStateException("Cannot cancel booking with status " + booking.getStatus());
+        if (booking.isConfirmed()) {
+            throw new IllegalStateException("Cannot cancel confirmed booking");
         }
 
-        booking.setStatus(Status.CANCELLED);
-        bookingRepository.save(booking);
+        bookingRepository.delete(booking);
     }
 
     @Override
-    public Booking getBooking(UUID id) {
-        return bookingRepository.findById(id).orElseThrow(
-                () -> new BookingNotFoundException(id)
-        );
+    public Booking getBooking(Long id) {
+        return bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException(id));
     }
 
     @Override
@@ -74,33 +69,30 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public Page<Booking> getAllBookings(PageRequest pageRequest, UUID eventId, boolean unconfirmedOnly) {
+    public Page<Booking> getAllBookings(PageRequest pageRequest, Long eventId, boolean unconfirmedOnly) {
         return bookingRepository.findAll(pageRequest, eventId, unconfirmedOnly);
     }
 
     @Override
     @Transactional
-    public Booking confirmBooking(UUID id) {
-        Booking booking = bookingRepository.findById(id).orElseThrow(
-                () -> new BookingNotFoundException(id)
-        );
-        if (booking.getStatus() != Status.PENDING) {
-            throw new IllegalStateException("Cannot confirm booking with status " + booking.getStatus());
+    public Booking confirmBooking(Long id) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException(id));
+
+        if (booking.isConfirmed()) {
+            throw new IllegalStateException("Booking already confirmed");
         }
-        booking.setStatus(Status.CONFIRMED);
+
+        booking.setConfirmed(true);
         booking.setConfirmedAt(LocalDateTime.now());
         return bookingRepository.save(booking);
     }
 
     @Override
     @Transactional
-    public void deleteBooking(UUID id) {
-        Booking booking = bookingRepository.findById(id).orElseThrow(
-                () -> new BookingNotFoundException(id)
-        );
-        if (booking.getStatus() == Status.PENDING || booking.getStatus() == Status.CONFIRMED) {
-            throw new IllegalStateException("Cannot cancel booking with status " + booking.getStatus());
-        }
+    public void deleteBooking(Long id) {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException(id));
         bookingRepository.delete(booking);
     }
 

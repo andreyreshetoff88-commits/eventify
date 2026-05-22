@@ -6,16 +6,15 @@ import com.skillbox.eventify.domain.model.PageRequest;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 public interface EventService {
     Event createEvent(Event event);
 
-    Event updateEvent(UUID id, Event event);
+    Event updateEvent(Long id, Event event);
 
-    void deleteEvent(UUID id);
+    void deleteEvent(Long id);
 
-    Event getEvent(UUID id);
+    Event getEvent(Long id);
 
     List<Event> getAllEvents();
 

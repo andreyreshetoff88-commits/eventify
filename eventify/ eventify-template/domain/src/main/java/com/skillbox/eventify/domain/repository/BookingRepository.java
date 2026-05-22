@@ -7,16 +7,15 @@ import com.skillbox.eventify.domain.model.Page;
 import com.skillbox.eventify.domain.model.PageRequest;
 
 import java.util.Optional;
-import java.util.UUID;
 
 public interface BookingRepository {
     Booking save(Booking booking);
 
-    Optional<Booking> findById(UUID id);
+    Optional<Booking> findById(Long id);
 
     Page<Booking> findByUser(User user, PageRequest pageRequest);
 
-    Page<Booking> findAll(PageRequest pageRequest, UUID eventId, boolean unconfirmedOnly);
+    Page<Booking> findAll(PageRequest pageRequest, Long eventId, boolean unconfirmedOnly);
 
     void delete(Booking booking);
 

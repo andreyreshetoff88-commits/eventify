@@ -2,16 +2,13 @@ package com.skillbox.eventify.web.dto.requests;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 
-import java.util.UUID;
-
-@Getter
-@Setter
+@Data
 public class CreateBookingRequest {
-    @NotNull
-    private UUID eventId;
-    @Positive
+    @NotNull(message = "Event ID is required")
+    private Long eventId;
+
+    @Positive(message = "Ticket count must be greater than 0")
     private int ticketCount;
 }
