@@ -1,8 +1,8 @@
-# Eventify
+Eventify
 
 Бэкенд для бронирования билетов на мероприятия.
 
-## Технологии
+Технологии
 - Java 21, Spring Boot 3.4.1
 - Spring Security + JWT
 - Spring Data JPA
@@ -10,7 +10,7 @@
 - Docker, Maven
 - Swagger/OpenAPI
 
-## Особенности
+Особенности
 - REST API по OpenAPI спецификации
 - Роли USER/ADMIN
 - Управление мероприятиями и бронированиями
